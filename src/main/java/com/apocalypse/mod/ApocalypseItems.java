@@ -14,11 +14,18 @@ public final class ApocalypseItems {
 
     public static void register() {
         for (GemId id : GemId.values()) {
-            GemItem item = new GemItem(id, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-            Registry.register(BuiltInRegistries.ITEM,
-                    Identifier.fromNamespaceAndPath(ApocalypseMod.MOD_ID, id.id()), item);
+            Identifier itemId = Identifier.fromNamespaceAndPath(ApocalypseMod.MOD_ID, id.id());
+            Item.Properties properties = new Item.Properties()
+                    .setId(itemId)
+                    .stacksTo(1)
+                    .rarity(Rarity.EPIC);
+            GemItem item = new GemItem(id, properties);
+            Registry.register(BuiltInRegistries.ITEM, itemId, item);
             GEMS.put(id, item);
         }
     }
-    public static GemItem get(GemId id) { return GEMS.get(id); }
+
+    public static GemItem get(GemId id) {
+        return GEMS.get(id);
+    }
 }
