@@ -1,6 +1,7 @@
 package com.apocalypse.mod;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
@@ -8,6 +9,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 public final class ApocalypseCommands {
     private ApocalypseCommands() {}
@@ -56,6 +58,51 @@ public final class ApocalypseCommands {
                             context.getSource().sendSuccess(() -> Component.literal("Reset APOCALYPSE cooldowns for " + player.getName().getString()), true);
                             return 1;
                         })))
+                .then(Commands.literal("pending")
+                    .executes(context -> {
+                        int pending = ApocalypseDestructionQueue.pendingTasks();
+                        context.getSource().sendSuccess(() ->
+                                Component.literal("Pending terrain effects: " + pending), false);
+                        return pending;
+                    }))
+                // These are destructive development tools. They are OP-only and
+                // permanently remove eligible terrain inside their selected shape.
+                .then(Commands.literal("test")
+                    .then(Commands.literal("sphere")
+                        .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0, 48.0))
+                            .executes(context -> {
+                                ServerPlayer player = context.getSource().getPlayerOrException();
+                                double radius = DoubleArgumentType.getDouble(context, "radius");
+                                Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(8.0));
+                                boolean accepted = ApocalypseDestructionQueue.queueSphere(
+                                        player.serverLevel(), center, radius, player, true);
+                                if (!accepted) {
+                                    context.getSource().sendFailure(Component.literal("Could not queue the blast. The terrain queue may be full."));
+                                    return 0;
+                                }
+                                context.getSource().sendSuccess(() -> Component.literal(
+                                        "Queued a permanent " + radius + "-block sphere. Use /apocalypse pending to track queued effects."), true);
+                                return 1;
+                            }))))
+                    .then(Commands.literal("shockwave")
+                        .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 64.0))
+                            .then(Commands.argument("width", DoubleArgumentType.doubleArg(1.0, 24.0))
+                                .executes(context -> {
+                                    ServerPlayer player = context.getSource().getPlayerOrException();
+                                    double length = DoubleArgumentType.getDouble(context, "length");
+                                    double width = DoubleArgumentType.getDouble(context, "width");
+                                    Vec3 start = player.getEyePosition().add(player.getLookAngle().scale(3.0));
+                                    boolean accepted = ApocalypseDestructionQueue.queueShockwave(
+                                            player.serverLevel(), start, player.getLookAngle(),
+                                            length, width, player, true);
+                                    if (!accepted) {
+                                        context.getSource().sendFailure(Component.literal("Could not queue the shockwave. The terrain queue may be full."));
+                                        return 0;
+                                    }
+                                    context.getSource().sendSuccess(() -> Component.literal(
+                                            "Queued a permanent " + length + "-block shockwave (" + width + " blocks wide)."), true);
+                                    return 1;
+                                })))))
             )
         );
     }
