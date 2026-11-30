@@ -93,11 +93,12 @@ public final class ApocalypseDestructionQueue {
         int remainingBudget = CANDIDATES_PER_SERVER_TICK;
         int tasksToVisit = TASKS.size();
 
-        while (remainingBudget > 0 && tasksToVisit-- > 0 && !TASKS.isEmpty()) {
-            DestructionTask task = TASKS.removeFirst();
+        while (remainingBudget > 0 && tasksToVisit > 0 && !TASKS.isEmpty()) {
             // Divide the remaining tick budget among the jobs still awaiting a turn.
             // A single job may use the full budget; many jobs share it evenly.
             int allowance = Math.max(1, remainingBudget / tasksToVisit);
+            tasksToVisit--;
+            DestructionTask task = TASKS.removeFirst();
             int inspected = task.process(server, allowance);
             remainingBudget -= inspected;
 
