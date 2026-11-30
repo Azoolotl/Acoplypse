@@ -33,11 +33,15 @@
 
 ## Ability targets
 - Voidheart: 45-block pull field; 25-block destructive implosion.
-- Pyroclasm: eight targeted meteors; approximately 15-block impact zones.
+- Pyroclasm: eight staggered, entity-tracking meteors; 15-block permanent impact zones; 45 damage, ignition and knockback for unprotected entities.
 - Tempest: 50-block storm; twelve targeted lightning strikes; final shockwave.
 - Terraform: 50-block seismic field; rising pillars and a 30-block collapse zone.
 - Frostbane: 45-block freeze field; ice growth and shatter wave.
 - Solaris: 50-block energy sphere; 30-block destructive supernova.
+
+## Implemented active abilities
+- **Voidheart — Collapse:** aims 40 blocks forward; pulls unprotected living entities within 45 blocks toward the center; queues a 25-block permanent implosion; deals 30 damage inside the implosion.
+- **Pyroclasm — Apocalyptic Eruption:** aims 35 blocks forward; launches eight meteors at three-tick intervals. Each meteor tracks a distinct nearby unprotected living target when available, otherwise lands in a spread pattern around the aim point. Meteors descend over 20 ticks, then create a 15-block permanent impact, deal 45 damage, ignite targets for eight seconds, and apply knockback. Terrain jobs are queued without block drops.
 
 ## Guardians
 Vorthax (Voidheart), Ignivar (Pyroclasm), Raijin (Tempest), Terragorn (Terraform), Glacius (Frostbane), Solarius (Solaris).
@@ -62,7 +66,7 @@ These development test commands permanently alter terrain and should only be use
 ## Milestones
 1. Core framework: items, offhand passives, activation, cooldowns, admin commands (initial scaffold committed; passive details and persistence still need completion).
 2. Destruction engine: shared spherical and directional-shockwave jobs, protected-block filtering, bounded per-tick processing, unloaded-chunk avoidance, visual impacts, and a shared owner/team damage-protection helper (initial implementation committed; compile/gameplay validation, claim integrations, cancellation, and config remain).
-3. Six complete abilities and animations/effects.
+3. Six complete abilities and animations/effects (Pyroclasm's initial eight-meteor volley and Voidheart's Collapse are implemented; gameplay balancing and tests remain).
 4. Six guardian bosses.
 5. Textures, particles, sounds, client effects, and polish.
 6. Dedicated-server and multiplayer testing; build and release JAR.
