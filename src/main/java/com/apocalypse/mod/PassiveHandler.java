@@ -32,7 +32,11 @@ public final class PassiveHandler {
                 effect(player, MobEffects.RESISTANCE, 1);
                 effect(player, MobEffects.REGENERATION, 1);
             }
-            case FROSTBANE -> effect(player, MobEffects.RESISTANCE, 1);
+            case FROSTBANE -> {
+                effect(player, MobEffects.RESISTANCE, 1);
+                // The Frostbane bearer is immune to the normal Slowness effect.
+                player.removeEffect(MobEffects.SLOWNESS);
+            }
             case SOLARIS -> {
                 effect(player, MobEffects.REGENERATION, 1);
                 effect(player, MobEffects.NIGHT_VISION, 0);
