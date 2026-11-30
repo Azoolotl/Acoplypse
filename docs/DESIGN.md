@@ -49,7 +49,8 @@
 
 ## Guardians
 Vorthax (Voidheart), Ignivar (Pyroclasm), Raijin (Tempest), Terragorn (Terraform), Glacius (Frostbane), Solarius (Solaris).
-Each guardian has three phases, a custom boss bar, signature attacks, unique visuals, and cosmetic/relic rewards. Guardians never drop the actual gems.
+
+The first server-side encounter framework is implemented using tuned vanilla hostile-mob bases: Vorthax (Wither), Ignivar (Blaze), Raijin (Warden), Terragorn (Ravager), Glacius (Stray), and Solarius (Evoker). Each receives a unique name, glow, tuned health/damage/movement/knockback resistance, a nearby-player boss bar, three health phases, and a guardian-themed pulse attack. Phase two and three increase pressure; the final phase adds regeneration and stronger attacks. Admins can summon one with `/apocalypse guardian spawn <id>` and clear tracked encounters with `/apocalypse guardian despawnall`. These are a functional first pass: custom models, bespoke attack projectiles, arena mechanics, and relic rewards remain future work. Guardians never drop the actual gems.
 
 ## Safety and performance
 - Protect bedrock, barriers, command blocks, portal blocks, reinforced deepslate, and block entities by default.
