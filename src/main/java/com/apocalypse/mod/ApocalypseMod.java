@@ -11,6 +11,7 @@ public final class ApocalypseMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ApocalypseItems.register();
+        ApocalypseCommands.register();
         PassiveHandler.register();
         LOGGER.info("APOCALYPSE core initialized: six legendary gems registered.");
     }
