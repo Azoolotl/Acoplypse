@@ -17,7 +17,7 @@
 - Terrain destruction is permanent.
 - Owner and scoreboard teammates are protected from gem ability damage and harmful effects.
 - Abilities use player-centered and aimed targeting.
-- Destructive work is processed in bounded batches.
+- Destructive work is bounded to 6,000 removed blocks per activation in the current engine; per-tick batching is a follow-up optimization.
 
 ## Gems
 | Gem | Offhand passive | Active | Cooldown | Target |
@@ -51,8 +51,8 @@ Each guardian has three phases, a custom boss bar, signature attacks, unique vis
 - Disabling terrain destruction leaves visual and entity effects functional.
 
 ## Milestones
-1. Core framework: items, offhand passives, activation, cooldowns, admin commands.
-2. Destruction engine: bounded block processing, shockwaves, protection.
+1. Core framework: items, offhand passives, activation, cooldowns, admin commands (initial scaffold committed; passive details and persistence still need completion).
+2. Destruction engine: shared spherical terrain destruction, protected-block filtering, bounded removal count, visual impact, hostile-only damage helper, and owner/team immunity (initial engine committed; per-tick batching and claim integrations remain).
 3. Six complete abilities and animations/effects.
 4. Six guardian bosses.
 5. Textures, particles, sounds, client effects, and polish.
