@@ -30,7 +30,7 @@ public final class GemItem extends Item {
     }
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!context.getPlayer().isShiftKeyDown()) return InteractionResult.PASS;
+        if (context.getPlayer() == null || !context.getPlayer().isShiftKeyDown()) return InteractionResult.PASS;
         if (!context.getLevel().isClientSide() && context.getPlayer() instanceof ServerPlayer serverPlayer) {
             AbilityManager.tryActivate(serverPlayer, gemId);
         }
