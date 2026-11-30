@@ -2,7 +2,7 @@ package com.apocalypse.mod;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import java.util.EnumMap;
@@ -16,7 +16,7 @@ public final class ApocalypseItems {
         for (GemId id : GemId.values()) {
             GemItem item = new GemItem(id, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
             Registry.register(BuiltInRegistries.ITEM,
-                    ResourceLocation.fromNamespaceAndPath(ApocalypseMod.MOD_ID, id.id()), item);
+                    Identifier.fromNamespaceAndPath(ApocalypseMod.MOD_ID, id.id()), item);
             GEMS.put(id, item);
         }
     }
