@@ -125,6 +125,39 @@ public final class ApocalypseCommands {
                     .then(sphereTest)
                     .then(shockwaveTest);
 
+            var guardianSpawn = Commands.literal("spawn")
+                    .then(Commands.argument("guardian", StringArgumentType.word())
+                            .executes(context -> {
+                                ServerPlayer player = context.getSource().getPlayerOrException();
+                                GuardianManager.Guardian guardian = GuardianManager.Guardian.fromId(
+                                        StringArgumentType.getString(context, "guardian"));
+                                if (guardian == null) {
+                                    context.getSource().sendFailure(Component.literal(
+                                            "Unknown guardian. Valid: vorthax, ignivar, raijin, terragorn, glacius, solarius."));
+                                    return 0;
+                                }
+                                Vec3 spawnAt = player.position().add(player.getLookAngle().scale(8.0));
+                                if (!GuardianManager.spawn(player.level(), spawnAt, guardian)) {
+                                    context.getSource().sendFailure(Component.literal("Could not spawn that guardian here."));
+                                    return 0;
+                                }
+                                context.getSource().sendSuccess(() -> Component.literal(
+                                        "Summoned " + guardian.title() + "."), true);
+                                return 1;
+                            }));
+
+            var guardianDespawn = Commands.literal("despawnall")
+                    .executes(context -> {
+                        int removed = GuardianManager.despawnAll();
+                        context.getSource().sendSuccess(() -> Component.literal(
+                                "Removed " + removed + " tracked guardian encounters."), true);
+                        return removed;
+                    });
+
+            var guardian = Commands.literal("guardian")
+                    .then(guardianSpawn)
+                    .then(guardianDespawn);
+
             dispatcher.register(Commands.literal("apocalypse")
                     .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                     .then(give)
@@ -132,7 +165,8 @@ public final class ApocalypseCommands {
                     .then(noCooldown)
                     .then(cooldownReset)
                     .then(pending)
-                    .then(test));
+                    .then(test)
+                    .then(guardian));
         });
     }
 }
