@@ -119,7 +119,7 @@ public final class ApocalypseCommands {
                                                 "Queued a permanent " + length + "-block shockwave ("
                                                         + width + " blocks wide)."), true);
                                         return 1;
-                                    }));
+                                    })));
 
             var test = Commands.literal("test")
                     .then(sphereTest)
