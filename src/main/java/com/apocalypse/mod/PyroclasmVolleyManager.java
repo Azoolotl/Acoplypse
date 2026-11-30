@@ -179,7 +179,7 @@ public final class PyroclasmVolleyManager {
                         && entity.distanceToSqr(center) <= IMPACT_RADIUS * IMPACT_RADIUS)) {
             if (ApocalypseDestruction.isProtected(owner, target)) continue;
 
-            target.setSecondsOnFire(8);
+            target.igniteForSeconds(8.0F);
             Vec3 away = target.position().subtract(center);
             if (away.lengthSqr() < 1.0E-5) away = new Vec3(0.0, 1.0, 0.0);
             target.addDeltaMovement(away.normalize().scale(1.6).add(0.0, 0.65, 0.0));
