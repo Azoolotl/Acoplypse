@@ -17,7 +17,9 @@
 - Terrain destruction is permanent.
 - Owner and scoreboard teammates are protected from gem ability damage and harmful effects.
 - Abilities use player-centered and aimed targeting.
-- Destructive work is bounded to 6,000 removed blocks per activation in the current engine; per-tick batching is a follow-up optimization.
+- Terrain jobs are server-authoritative and processed in bounded batches: 2,048 candidate block positions per server tick, shared fairly across queued jobs.
+- Each activation can remove up to 150,000 blocks. Spherical terrain jobs are capped at 30 blocks radius; directional shockwaves at 64 blocks long and 24 blocks wide.
+- Terrain jobs skip unloaded chunks rather than forcing chunk generation. Admin test blasts suppress block drops.
 
 ## Gems
 | Gem | Offhand passive | Active | Cooldown | Target |
@@ -42,17 +44,24 @@ Vorthax (Voidheart), Ignivar (Pyroclasm), Raijin (Tempest), Terragorn (Terraform
 Each guardian has three phases, a custom boss bar, signature attacks, unique visuals, and cosmetic/relic rewards. Guardians never drop the actual gems.
 
 ## Safety and performance
-- Protect bedrock, barriers, command blocks, and block entities by default.
+- Protect bedrock, barriers, command blocks, portal blocks, reinforced deepslate, and block entities by default.
 - Optional block blacklist/whitelist and claim-protection integration.
-- Configurable destruction radius, damage multiplier, and blocks processed per tick.
+- Destruction queue currently uses fixed safety limits; configurable radius, damage multiplier, and tick budgets remain planned.
 - Server validates every activation and cooldown.
 - Owner and scoreboard teammates are excluded from harmful ability effects.
 - Terrain destruction never regenerates automatically.
 - Disabling terrain destruction leaves visual and entity effects functional.
 
+## Admin diagnostics
+- `/apocalypse pending` — reports the number of queued terrain jobs.
+- `/apocalypse test sphere <radius>` — OP-only permanent sphere test, radius 1–30, no block drops.
+- `/apocalypse test shockwave <length> <width>` — OP-only permanent directional test, length 1–64 and width 1–24, no block drops.
+
+These development test commands permanently alter terrain and should only be used in a backed-up test world.
+
 ## Milestones
 1. Core framework: items, offhand passives, activation, cooldowns, admin commands (initial scaffold committed; passive details and persistence still need completion).
-2. Destruction engine: shared spherical terrain destruction, protected-block filtering, bounded removal count, visual impact, hostile-only damage helper, and owner/team immunity (initial engine committed; per-tick batching and claim integrations remain).
+2. Destruction engine: shared spherical and directional-shockwave jobs, protected-block filtering, bounded per-tick processing, unloaded-chunk avoidance, visual impacts, and a shared owner/team damage-protection helper (initial implementation committed; compile/gameplay validation, claim integrations, cancellation, and config remain).
 3. Six complete abilities and animations/effects.
 4. Six guardian bosses.
 5. Textures, particles, sounds, client effects, and polish.
