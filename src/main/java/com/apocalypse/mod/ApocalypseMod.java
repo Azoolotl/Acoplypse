@@ -13,6 +13,7 @@ public final class ApocalypseMod implements ModInitializer {
         ApocalypseItems.register();
         ApocalypseCommands.register();
         PassiveHandler.register();
+        ApocalypseDestructionQueue.register();
         LOGGER.info("APOCALYPSE core initialized: six legendary gems registered.");
     }
 }
