@@ -122,7 +122,7 @@ public final class ApocalypseDestructionQueue {
                 position.x, position.y, position.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE,
                 position.x, position.y, position.z, 55, 3.5, 2.0, 3.5, 0.035);
-        level.playSound(null, BlockPos.containing(position), SoundEvents.GENERIC_EXPLODE,
+        level.playSound(null, BlockPos.containing(position), SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.PLAYERS, 4.0F, 0.65F + level.random.nextFloat() * 0.2F);
     }
 
