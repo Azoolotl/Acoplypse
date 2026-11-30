@@ -12,4 +12,4 @@ A Minecraft Java 1.21.11 Fabric mod adding six admin-exclusive legendary gems wi
 See `docs/DESIGN.md` for the finalized gameplay and implementation specification.
 
 ## Status
-Milestones 1–2 and the first two active abilities are implemented in source: Voidheart Collapse and Pyroclasm's eight-meteor Apocalyptic Eruption. The server-side destruction engine includes bounded spherical blasts and shockwaves, protected-block filtering, and OP-only diagnostics. GitHub Actions compiles and packages the mod; gameplay and multiplayer testing are still pending.
+Milestones 1–2 and the first three active abilities are implemented in source: Voidheart Collapse, Pyroclasm's eight-meteor Apocalyptic Eruption, and Tempest's twelve-strike Divine Tempest. The server-side destruction engine includes bounded spherical blasts and shockwaves, protected-block filtering, and OP-only diagnostics. GitHub Actions compiles and packages the mod; gameplay and multiplayer testing are still pending.
