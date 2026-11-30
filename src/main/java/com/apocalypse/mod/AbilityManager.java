@@ -39,6 +39,9 @@ public final class AbilityManager {
             case VOIDHEART -> activateVoidheartCollapse(player);
             case PYROCLASM -> activatePyroclasm(player);
             case TEMPEST -> TempestStormManager.launchStorm(player);
+            case TERRAFORM -> activateTerraform(player);
+            case FROSTBANE -> FrostbaneFreezeManager.activateAbsoluteZero(player);
+            case SOLARIS -> activateSolarisSupernova(player);
             default -> {
                 showUnderConstruction(player, gem);
                 yield true;
@@ -108,6 +111,67 @@ public final class AbilityManager {
                     "Pyroclasm cannot launch another volley right now."), true);
             return false;
         }
+        return true;
+    }
+
+    /** Aimed seismic field with eight staggered pillars and a 30-block collapse. */
+    private static boolean activateTerraform(ServerPlayer player) {
+        Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(35.0));
+        if (!TerraformPillarManager.launchEruption(player, center)) {
+            player.displayClientMessage(Component.literal(
+                    "Terraform cannot raise the pillars right now."), true);
+            return false;
+        }
+        return true;
+    }
+
+    /** A 50-block energy sphere contracts into a permanent 30-block supernova. */
+    private static boolean activateSolarisSupernova(ServerPlayer player) {
+        ServerLevel level = player.level();
+        Vec3 center = player.position().add(0.0, 1.0, 0.0);
+        double fieldRadius = 50.0;
+        double coreRadius = 30.0;
+        if (!ApocalypseDestructionQueue.queueSphere(level, center, coreRadius, player, false)) {
+            player.displayClientMessage(Component.literal(
+                    "Solaris cannot ignite the supernova: the terrain queue is full."), true);
+            return false;
+        }
+
+        AABB bounds = new AABB(
+                center.x - fieldRadius, center.y - fieldRadius, center.z - fieldRadius,
+                center.x + fieldRadius, center.y + fieldRadius, center.z + fieldRadius);
+        int fieldHits = 0;
+        int coreHits = 0;
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, bounds,
+                entity -> entity.isAlive()
+                        && entity.distanceToSqr(center) <= fieldRadius * fieldRadius)) {
+            if (ApocalypseDestruction.isProtected(player, target)) continue;
+
+            boolean inCore = target.distanceToSqr(center) <= coreRadius * coreRadius;
+            float damage = inCore ? 48.0F : 18.0F;
+            if (target.hurtServer(level, level.damageSources().playerAttack(player), damage)) {
+                if (inCore) coreHits++;
+                else fieldHits++;
+            }
+
+            Vec3 away = target.position().subtract(center);
+            if (away.lengthSqr() < 1.0E-5) away = new Vec3(0.0, 1.0, 0.0);
+            double strength = inCore ? 2.0 : 1.1;
+            target.addDeltaMovement(away.normalize().scale(strength).add(0.0, inCore ? 0.7 : 0.25, 0.0));
+        }
+
+        level.sendParticles(ParticleTypes.END_ROD,
+                center.x, center.y, center.z, 420,
+                18.0, 14.0, 18.0, 0.28);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                center.x, center.y, center.z, 220,
+                13.0, 10.0, 13.0, 0.12);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
+                center.x, center.y, center.z, 3, 1.5, 1.0, 1.5, 0.0);
+        level.playSound(null, BlockPos.containing(center), SoundEvents.GENERIC_EXPLODE.value(),
+                SoundSource.PLAYERS, 5.0F, 0.35F);
+        player.displayClientMessage(Component.literal(
+                "SOLARIS // SUPERNOVA — " + fieldHits + " field hits; " + coreHits + " core hits."), true);
         return true;
     }
 
