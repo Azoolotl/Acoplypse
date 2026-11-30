@@ -80,7 +80,7 @@ public final class ApocalypseCommands {
 
             // Development-only commands. These permanently remove eligible terrain.
             var sphereTest = Commands.literal("sphere")
-                    .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0, 48.0))
+                    .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0, 30.0))
                             .executes(context -> {
                                 ServerPlayer player = context.getSource().getPlayerOrException();
                                 double radius = DoubleArgumentType.getDouble(context, "radius");
