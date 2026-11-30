@@ -29,7 +29,7 @@ public final class ApocalypseDestruction {
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, bounds,
                 entity -> entity.isAlive() && entity.distanceToSqr(center) <= radius * radius)) {
             if (isProtected(source, target)) continue;
-            if (target.hurt(level.damageSources().playerAttack(source), damage)) hit++;
+            if (target.hurtServer(level, level.damageSources().playerAttack(source), damage)) hit++;
         }
         return hit;
     }
