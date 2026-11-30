@@ -25,7 +25,7 @@ public final class AbilityManager {
             player.displayClientMessage(Component.literal(gem.displayName() + " recharging: " + seconds + "s"), true);
             return false;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0, player.getZ(),
                 45, 0.8, 0.8, 0.8, 0.15);
         level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN,
