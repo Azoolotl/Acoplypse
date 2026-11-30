@@ -21,6 +21,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
@@ -94,10 +95,12 @@ public final class GuardianManager {
 
     public static boolean spawn(ServerLevel level, Vec3 position, Guardian guardian) {
         if (level == null || position == null || !position.isFinite() || guardian == null) return false;
-        Mob mob = guardian.entityType.create(level);
+        Mob mob = guardian.entityType.create(level, EntitySpawnReason.COMMAND);
         if (mob == null) return false;
 
-        mob.moveTo(position.x, position.y, position.z, level.random.nextFloat() * 360.0F, 0.0F);
+        mob.setPos(position.x, position.y, position.z);
+        mob.setYRot(level.random.nextFloat() * 360.0F);
+        mob.setXRot(0.0F);
         mob.setCustomName(Component.literal(guardian.title));
         mob.setCustomNameVisible(true);
         mob.setPersistenceRequired();
