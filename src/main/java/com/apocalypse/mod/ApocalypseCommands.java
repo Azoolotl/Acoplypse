@@ -15,61 +15,72 @@ public final class ApocalypseCommands {
     private ApocalypseCommands() {}
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-            dispatcher.register(Commands.literal("apocalypse")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("give")
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            var give = Commands.literal("give")
                     .then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("gem", StringArgumentType.word())
+                            .then(Commands.argument("gem", StringArgumentType.word())
+                                    .executes(context -> {
+                                        ServerPlayer player = EntityArgument.getPlayer(context, "player");
+                                        GemId gem = GemId.fromId(StringArgumentType.getString(context, "gem"));
+                                        if (gem == null) {
+                                            context.getSource().sendFailure(Component.literal(
+                                                    "Unknown gem. Valid: voidheart, pyroclasm, tempest, terraform, frostbane, solaris."));
+                                            return 0;
+                                        }
+                                        player.getInventory().placeItemBackInInventory(
+                                                new ItemStack(ApocalypseItems.get(gem)));
+                                        context.getSource().sendSuccess(() -> Component.literal(
+                                                "Gave " + gem.displayName() + " to " + player.getName().getString()), true);
+                                        return 1;
+                                    })));
+
+            var giveAll = Commands.literal("giveall")
+                    .then(Commands.argument("player", EntityArgument.player())
                             .executes(context -> {
                                 ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                                GemId gem = GemId.fromId(StringArgumentType.getString(context, "gem"));
-                                if (gem == null) {
-                                    context.getSource().sendFailure(Component.literal("Unknown gem. Valid: voidheart, pyroclasm, tempest, terraform, frostbane, solaris."));
-                                    return 0;
+                                for (GemId gem : GemId.values()) {
+                                    player.getInventory().placeItemBackInInventory(
+                                            new ItemStack(ApocalypseItems.get(gem)));
                                 }
-                                player.getInventory().placeItemBackInInventory(new ItemStack(ApocalypseItems.get(gem)));
-                                context.getSource().sendSuccess(() -> Component.literal("Gave " + gem.displayName() + " to " + player.getName().getString()), true);
+                                context.getSource().sendSuccess(() -> Component.literal(
+                                        "Gave all six APOCALYPSE gems to " + player.getName().getString()), true);
                                 return 1;
-                            }))))
-                .then(Commands.literal("giveall")
+                            }));
+
+            var noCooldown = Commands.literal("nocooldown")
                     .then(Commands.argument("player", EntityArgument.player())
-                        .executes(context -> {
-                            ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                            for (GemId gem : GemId.values()) player.getInventory().placeItemBackInInventory(new ItemStack(ApocalypseItems.get(gem)));
-                            context.getSource().sendSuccess(() -> Component.literal("Gave all six APOCALYPSE gems to " + player.getName().getString()), true);
-                            return 1;
-                        })))
-                .then(Commands.literal("nocooldown")
+                            .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                    .executes(context -> {
+                                        ServerPlayer player = EntityArgument.getPlayer(context, "player");
+                                        boolean enabled = BoolArgumentType.getBool(context, "enabled");
+                                        AbilityManager.setCooldownBypass(player.getUUID(), enabled);
+                                        context.getSource().sendSuccess(() -> Component.literal(
+                                                "Cooldown bypass " + (enabled ? "enabled" : "disabled")
+                                                        + " for " + player.getName().getString()), true);
+                                        return 1;
+                                    })));
+
+            var cooldownReset = Commands.literal("cooldownreset")
                     .then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
                             .executes(context -> {
                                 ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                                boolean enabled = BoolArgumentType.getBool(context, "enabled");
-                                AbilityManager.setCooldownBypass(player.getUUID(), enabled);
-                                context.getSource().sendSuccess(() -> Component.literal("Cooldown bypass " + (enabled ? "enabled" : "disabled") + " for " + player.getName().getString()), true);
+                                AbilityManager.resetCooldowns(player.getUUID());
+                                context.getSource().sendSuccess(() -> Component.literal(
+                                        "Reset APOCALYPSE cooldowns for " + player.getName().getString()), true);
                                 return 1;
-                            }))))
-                .then(Commands.literal("cooldownreset")
-                    .then(Commands.argument("player", EntityArgument.player())
-                        .executes(context -> {
-                            ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                            AbilityManager.resetCooldowns(player.getUUID());
-                            context.getSource().sendSuccess(() -> Component.literal("Reset APOCALYPSE cooldowns for " + player.getName().getString()), true);
-                            return 1;
-                        })))
-                .then(Commands.literal("pending")
+                            }));
+
+            var pending = Commands.literal("pending")
                     .executes(context -> {
-                        int pending = ApocalypseDestructionQueue.pendingTasks();
+                        int count = ApocalypseDestructionQueue.pendingTasks();
                         context.getSource().sendSuccess(() ->
-                                Component.literal("Pending terrain effects: " + pending), false);
-                        return pending;
-                    }))
-                // These are destructive development tools. They are OP-only and
-                // permanently remove eligible terrain inside their selected shape.
-                .then(Commands.literal("test")
-                    .then(Commands.literal("sphere")
-                        .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0, 48.0))
+                                Component.literal("Pending terrain effects: " + count), false);
+                        return count;
+                    });
+
+            // Development-only commands. These permanently remove eligible terrain.
+            var sphereTest = Commands.literal("sphere")
+                    .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0, 48.0))
                             .executes(context -> {
                                 ServerPlayer player = context.getSource().getPlayerOrException();
                                 double radius = DoubleArgumentType.getDouble(context, "radius");
@@ -77,33 +88,51 @@ public final class ApocalypseCommands {
                                 boolean accepted = ApocalypseDestructionQueue.queueSphere(
                                         player.serverLevel(), center, radius, player, true);
                                 if (!accepted) {
-                                    context.getSource().sendFailure(Component.literal("Could not queue the blast. The terrain queue may be full."));
+                                    context.getSource().sendFailure(Component.literal(
+                                            "Could not queue the blast. The terrain queue may be full."));
                                     return 0;
                                 }
                                 context.getSource().sendSuccess(() -> Component.literal(
-                                        "Queued a permanent " + radius + "-block sphere. Use /apocalypse pending to track queued effects."), true);
+                                        "Queued a permanent " + radius
+                                                + "-block sphere. Use /apocalypse pending to track it."), true);
                                 return 1;
-                            }))))
-                    .then(Commands.literal("shockwave")
-                        .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 64.0))
+                            }));
+
+            var shockwaveTest = Commands.literal("shockwave")
+                    .then(Commands.argument("length", DoubleArgumentType.doubleArg(1.0, 64.0))
                             .then(Commands.argument("width", DoubleArgumentType.doubleArg(1.0, 24.0))
-                                .executes(context -> {
-                                    ServerPlayer player = context.getSource().getPlayerOrException();
-                                    double length = DoubleArgumentType.getDouble(context, "length");
-                                    double width = DoubleArgumentType.getDouble(context, "width");
-                                    Vec3 start = player.getEyePosition().add(player.getLookAngle().scale(3.0));
-                                    boolean accepted = ApocalypseDestructionQueue.queueShockwave(
-                                            player.serverLevel(), start, player.getLookAngle(),
-                                            length, width, player, true);
-                                    if (!accepted) {
-                                        context.getSource().sendFailure(Component.literal("Could not queue the shockwave. The terrain queue may be full."));
-                                        return 0;
-                                    }
-                                    context.getSource().sendSuccess(() -> Component.literal(
-                                            "Queued a permanent " + length + "-block shockwave (" + width + " blocks wide)."), true);
-                                    return 1;
-                                })))))
-            )
-        );
+                                    .executes(context -> {
+                                        ServerPlayer player = context.getSource().getPlayerOrException();
+                                        double length = DoubleArgumentType.getDouble(context, "length");
+                                        double width = DoubleArgumentType.getDouble(context, "width");
+                                        Vec3 start = player.getEyePosition().add(
+                                                player.getLookAngle().scale(3.0));
+                                        boolean accepted = ApocalypseDestructionQueue.queueShockwave(
+                                                player.serverLevel(), start, player.getLookAngle(),
+                                                length, width, player, true);
+                                        if (!accepted) {
+                                            context.getSource().sendFailure(Component.literal(
+                                                    "Could not queue the shockwave. The terrain queue may be full."));
+                                            return 0;
+                                        }
+                                        context.getSource().sendSuccess(() -> Component.literal(
+                                                "Queued a permanent " + length + "-block shockwave ("
+                                                        + width + " blocks wide)."), true);
+                                        return 1;
+                                    }));
+
+            var test = Commands.literal("test")
+                    .then(sphereTest)
+                    .then(shockwaveTest);
+
+            dispatcher.register(Commands.literal("apocalypse")
+                    .requires(source -> source.hasPermission(2))
+                    .then(give)
+                    .then(giveAll)
+                    .then(noCooldown)
+                    .then(cooldownReset)
+                    .then(pending)
+                    .then(test));
+        });
     }
 }
