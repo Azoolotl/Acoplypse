@@ -86,7 +86,7 @@ public final class ApocalypseCommands {
                                 double radius = DoubleArgumentType.getDouble(context, "radius");
                                 Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(8.0));
                                 boolean accepted = ApocalypseDestructionQueue.queueSphere(
-                                        player.serverLevel(), center, radius, player, true);
+                                        player.serverLevel(), center, radius, player, false);
                                 if (!accepted) {
                                     context.getSource().sendFailure(Component.literal(
                                             "Could not queue the blast. The terrain queue may be full."));
@@ -109,7 +109,7 @@ public final class ApocalypseCommands {
                                                 player.getLookAngle().scale(3.0));
                                         boolean accepted = ApocalypseDestructionQueue.queueShockwave(
                                                 player.serverLevel(), start, player.getLookAngle(),
-                                                length, width, player, true);
+                                                length, width, player, false);
                                         if (!accepted) {
                                             context.getSource().sendFailure(Component.literal(
                                                     "Could not queue the shockwave. The terrain queue may be full."));
