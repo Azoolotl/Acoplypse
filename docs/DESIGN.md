@@ -42,6 +42,7 @@
 ## Implemented active abilities
 - **Voidheart — Collapse:** aims 40 blocks forward; pulls unprotected living entities within 45 blocks toward the center; queues a 25-block permanent implosion; deals 30 damage inside the implosion.
 - **Pyroclasm — Apocalyptic Eruption:** aims 35 blocks forward; launches eight meteors at three-tick intervals. Each meteor tracks a distinct nearby unprotected living target when available, otherwise lands in a spread pattern around the aim point. Meteors descend over 20 ticks, then create a 15-block permanent impact, deal 45 damage, ignite targets for eight seconds, and apply knockback. Terrain jobs are queued without block drops.
+- **Tempest — Divine Tempest:** centers a 50-block storm on the caster and calls twelve enemy-seeking lightning strikes at four-tick intervals. Each strike deals 24 damage in a 5.5-block radius with knockback. Eight ticks after the final strike, a 48-block-long, 13-block-wide permanent directional shockwave deals 34 damage and launches unprotected targets forward. Terrain jobs are queued without block drops; lightning is simulated server-side to preserve owner/team immunity and avoid incidental fire.
 
 ## Guardians
 Vorthax (Voidheart), Ignivar (Pyroclasm), Raijin (Tempest), Terragorn (Terraform), Glacius (Frostbane), Solarius (Solaris).
