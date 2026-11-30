@@ -37,6 +37,7 @@ public final class AbilityManager {
 
         boolean activated = switch (gem) {
             case VOIDHEART -> activateVoidheartCollapse(player);
+            case PYROCLASM -> activatePyroclasm(player);
             default -> {
                 showUnderConstruction(player, gem);
                 yield true;
@@ -95,6 +96,17 @@ public final class AbilityManager {
 
         player.displayClientMessage(Component.literal(
                 "VOIDHEART // COLLAPSE — pulled " + pulled + " entities; struck " + hit + "."), true);
+        return true;
+    }
+
+    /** Aim a little forward so the volley can acquire targets around the chosen impact zone. */
+    private static boolean activatePyroclasm(ServerPlayer player) {
+        Vec3 aimPoint = player.getEyePosition().add(player.getLookAngle().scale(35.0));
+        if (!PyroclasmVolleyManager.launchVolley(player, aimPoint)) {
+            player.displayClientMessage(Component.literal(
+                    "Pyroclasm cannot launch another volley right now."), true);
+            return false;
+        }
         return true;
     }
 
