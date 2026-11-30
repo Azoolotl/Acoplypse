@@ -36,12 +36,12 @@ public final class ApocalypseDestructionQueue {
     }
 
     /**
-     * Queues permanent destruction in a sphere. Radius is capped at 48 blocks.
+     * Queues permanent destruction in a sphere. Radius is capped at 30 blocks.
      * Returns false when the request is invalid or the queue is full.
      */
     public static boolean queueSphere(ServerLevel level, Vec3 center, double radius,
                                       ServerPlayer source, boolean dropLoot) {
-        if (level == null || center == null || !Double.isFinite(radius) || radius <= 0 || radius > 48 || TASKS.size() >= MAX_PENDING_TASKS) {
+        if (level == null || center == null || !Double.isFinite(radius) || radius <= 0 || radius > 30 || TASKS.size() >= MAX_PENDING_TASKS) {
             return false;
         }
 
@@ -191,6 +191,7 @@ public final class ApocalypseDestructionQueue {
                 if (!shape.contains(blockCenter)) continue;
 
                 BlockPos pos = new BlockPos(x, y, z);
+                if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos)) continue;
                 BlockState state = level.getBlockState(pos);
                 if (!ApocalypseDestruction.canDestroy(level, pos, state)) continue;
 
