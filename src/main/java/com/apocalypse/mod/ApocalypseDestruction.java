@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * operations stay within the server's per-tick work budget.
  */
 public final class ApocalypseDestruction {
-    public static final int MAX_BLOCKS_PER_ACTIVATION = 6_000;
+    public static final int MAX_BLOCKS_PER_ACTIVATION = 150_000;
 
     private ApocalypseDestruction() {}
 
