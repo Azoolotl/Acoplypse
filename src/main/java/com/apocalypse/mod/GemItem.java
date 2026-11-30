@@ -7,6 +7,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 
 public final class GemItem extends Item {
@@ -26,6 +28,15 @@ public final class GemItem extends Item {
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (!context.getPlayer().isShiftKeyDown()) return InteractionResult.PASS;
+        if (!context.getLevel().isClientSide() && context.getPlayer() instanceof ServerPlayer serverPlayer) {
+            AbilityManager.tryActivate(serverPlayer, gemId);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         return Component.literal(gemId.displayName());
