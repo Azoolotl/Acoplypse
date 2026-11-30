@@ -25,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 public final class ApocalypseDestructionQueue {
     private static final int MAX_PENDING_TASKS = 32;
     private static final int CANDIDATES_PER_SERVER_TICK = 2_048;
-    private static final int CANDIDATES_PER_TASK_TICK = 256;
     private static final Deque<DestructionTask> TASKS = new ArrayDeque<>();
 
     private ApocalypseDestructionQueue() {}
@@ -96,7 +95,9 @@ public final class ApocalypseDestructionQueue {
 
         while (remainingBudget > 0 && tasksToVisit-- > 0 && !TASKS.isEmpty()) {
             DestructionTask task = TASKS.removeFirst();
-            int allowance = Math.min(CANDIDATES_PER_TASK_TICK, remainingBudget);
+            // Divide the remaining tick budget among the jobs still awaiting a turn.
+            // A single job may use the full budget; many jobs share it evenly.
+            int allowance = Math.max(1, remainingBudget / tasksToVisit);
             int inspected = task.process(server, allowance);
             remainingBudget -= inspected;
 
