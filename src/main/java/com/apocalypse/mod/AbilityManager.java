@@ -38,6 +38,7 @@ public final class AbilityManager {
         boolean activated = switch (gem) {
             case VOIDHEART -> activateVoidheartCollapse(player);
             case PYROCLASM -> activatePyroclasm(player);
+            case TEMPEST -> TempestStormManager.launchStorm(player);
             default -> {
                 showUnderConstruction(player, gem);
                 yield true;
