@@ -18,7 +18,7 @@ public final class AbilityManager {
     private AbilityManager() {}
 
     public static boolean tryActivate(ServerPlayer player, GemId gem) {
-        long now = player.serverLevel().getGameTime();
+        long now = player.level().getGameTime();
         long readyAt = COOLDOWNS.getOrDefault(player.getUUID(), Map.of()).getOrDefault(gem, 0L);
         if (!COOLDOWN_BYPASS.contains(player.getUUID()) && now < readyAt) {
             long seconds = Math.max(1, (readyAt - now + 19) / 20);
