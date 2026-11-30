@@ -108,7 +108,7 @@ public final class ApocalypseCommands {
                                         Vec3 start = player.getEyePosition().add(
                                                 player.getLookAngle().scale(3.0));
                                         boolean accepted = ApocalypseDestructionQueue.queueShockwave(
-                                                player.serverLevel(), start, player.getLookAngle(),
+                                                player.level(), start, player.getLookAngle(),
                                                 length, width, player, false);
                                         if (!accepted) {
                                             context.getSource().sendFailure(Component.literal(
