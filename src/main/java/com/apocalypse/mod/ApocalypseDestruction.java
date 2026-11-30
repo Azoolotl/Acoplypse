@@ -41,7 +41,7 @@ public final class ApocalypseDestruction {
 
     /** Central block blacklist used by every queued terrain effect. */
     public static boolean canDestroy(ServerLevel level, BlockPos pos, BlockState state) {
-        if (state.isAir() || state.getDestroySpeed(level, pos) < 0) return false;
+        if (!level.isInWorldBounds(pos) || state.isAir() || state.getDestroySpeed(level, pos) < 0) return false;
         if (level.getBlockEntity(pos) != null) return false;
 
         return !state.is(Blocks.BEDROCK)
