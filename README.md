@@ -12,4 +12,4 @@ A Minecraft Java 1.21.11 Fabric mod adding six admin-exclusive legendary gems wi
 See `docs/DESIGN.md` for the finalized gameplay and implementation specification.
 
 ## Status
-Milestones 1–2: initial core scaffold and tick-budgeted terrain engine are committed. The engine includes spherical blasts, directional shockwaves, protected-block filtering, unloaded-chunk avoidance, and OP-only diagnostics. Compilation and in-game testing are still pending.
+Milestones 1–2 and the first two active abilities are implemented in source: Voidheart Collapse and Pyroclasm's eight-meteor Apocalyptic Eruption. The server-side destruction engine includes bounded spherical blasts and shockwaves, protected-block filtering, and OP-only diagnostics. GitHub Actions compiles and packages the mod; gameplay and multiplayer testing are still pending.
