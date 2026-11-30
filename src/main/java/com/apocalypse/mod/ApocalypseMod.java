@@ -18,6 +18,7 @@ public final class ApocalypseMod implements ModInitializer {
         TempestStormManager.register();
         TerraformPillarManager.register();
         FrostbaneFreezeManager.register();
+        GuardianManager.register();
         LOGGER.info("APOCALYPSE core initialized: six legendary gems registered.");
     }
 }
