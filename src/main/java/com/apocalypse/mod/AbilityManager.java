@@ -1,44 +1,119 @@
 package com.apocalypse.mod;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
 public final class AbilityManager {
     private static final Map<UUID, Map<GemId, Long>> COOLDOWNS = new HashMap<>();
     private static final Set<UUID> COOLDOWN_BYPASS = new HashSet<>();
+
     private AbilityManager() {}
 
     public static boolean tryActivate(ServerPlayer player, GemId gem) {
         long now = player.level().getGameTime();
         long readyAt = COOLDOWNS.getOrDefault(player.getUUID(), Map.of()).getOrDefault(gem, 0L);
-        if (!COOLDOWN_BYPASS.contains(player.getUUID()) && now < readyAt) {
+        boolean bypass = COOLDOWN_BYPASS.contains(player.getUUID());
+
+        if (!bypass && now < readyAt) {
             long seconds = Math.max(1, (readyAt - now + 19) / 20);
-            player.displayClientMessage(Component.literal(gem.displayName() + " recharging: " + seconds + "s"), true);
+            player.displayClientMessage(
+                    Component.literal(gem.displayName() + " recharging: " + seconds + "s"), true);
             return false;
         }
-        ServerLevel level = player.level();
-        level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0, player.getZ(),
-                45, 0.8, 0.8, 0.8, 0.15);
-        level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN,
-                SoundSource.PLAYERS, 0.7F, 0.8F + level.random.nextFloat() * 0.4F);
-        player.displayClientMessage(Component.literal(gem.displayName() + " awakened. Full ability is under construction."), true);
-        if (!COOLDOWN_BYPASS.contains(player.getUUID())) {
+
+        boolean activated = switch (gem) {
+            case VOIDHEART -> activateVoidheartCollapse(player);
+            default -> {
+                showUnderConstruction(player, gem);
+                yield true;
+            }
+        };
+
+        if (!activated) return false;
+        if (!bypass) {
             COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>())
                     .put(gem, now + gem.cooldownTicks());
         }
         return true;
     }
-    public static void setCooldownBypass(UUID id, boolean enabled) {
-        if (enabled) COOLDOWN_BYPASS.add(id); else COOLDOWN_BYPASS.remove(id);
+
+    /**
+     * Voidheart: a distant 45-block gravity field pulls unprotected living
+     * entities toward the aim point, followed by a permanent 25-block
+     * implosion sphere. The caster and their scoreboard allies are immune.
+     */
+    private static boolean activateVoidheartCollapse(ServerPlayer player) {
+        ServerLevel level = player.level();
+        Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(40.0));
+
+        // Queue first: a full queue must not consume the cooldown or apply damage.
+        if (!ApocalypseDestructionQueue.queueSphere(level, center, 25.0, player, false)) {
+            player.displayClientMessage(
+                    Component.literal("Voidheart cannot collapse space right now: destruction queue is full."), true);
+            return false;
+        }
+
+        AABB pullBounds = new AABB(
+                center.x - 45.0, center.y - 45.0, center.z - 45.0,
+                center.x + 45.0, center.y + 45.0, center.z + 45.0);
+        int pulled = 0;
+
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, pullBounds,
+                entity -> entity.isAlive() && entity.distanceToSqr(center) <= 45.0 * 45.0)) {
+            if (ApocalypseDestruction.isProtected(player, target)) continue;
+
+            Vec3 towardCenter = center.subtract(target.position());
+            double distance = Math.max(1.0, towardCenter.length());
+            double falloff = 1.0 - Math.min(1.0, distance / 45.0);
+            double pullStrength = 0.35 + falloff * 1.15;
+            Vec3 impulse = towardCenter.scale(pullStrength / distance).add(0.0, 0.16, 0.0);
+            target.addDeltaMovement(impulse);
+            pulled++;
+        }
+
+        int hit = ApocalypseDestruction.damageUnprotectedEntities(level, center, 25.0, player, 30.0F);
+        level.sendParticles(ParticleTypes.PORTAL,
+                center.x, center.y, center.z, 180, 9.0, 9.0, 9.0, 0.35);
+        level.sendParticles(ParticleTypes.EXPLOSION,
+                center.x, center.y, center.z, 35, 5.0, 5.0, 5.0, 0.25);
+        level.playSound(null, BlockPos.containing(center), SoundEvents.END_PORTAL_SPAWN,
+                SoundSource.PLAYERS, 2.5F, 0.55F);
+
+        player.displayClientMessage(Component.literal(
+                "VOIDHEART // COLLAPSE — pulled " + pulled + " entities; struck " + hit + "."), true);
+        return true;
     }
-    public static void resetCooldowns(UUID id) { COOLDOWNS.remove(id); }
+
+    private static void showUnderConstruction(ServerPlayer player, GemId gem) {
+        ServerLevel level = player.level();
+        level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0, player.getZ(),
+                45, 0.8, 0.8, 0.8, 0.15);
+        level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN,
+                SoundSource.PLAYERS, 0.7F, 0.8F + level.random.nextFloat() * 0.4F);
+        player.displayClientMessage(
+                Component.literal(gem.displayName() + " awakened. Its active ability is still being built."), true);
+    }
+
+    public static void setCooldownBypass(UUID id, boolean enabled) {
+        if (enabled) COOLDOWN_BYPASS.add(id);
+        else COOLDOWN_BYPASS.remove(id);
+    }
+
+    public static void resetCooldowns(UUID id) {
+        COOLDOWNS.remove(id);
+    }
 }
