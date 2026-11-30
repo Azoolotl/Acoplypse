@@ -159,8 +159,8 @@ public final class TempestStormManager {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     impact.x, y, impact.z, 10, 0.55, 0.45, 0.55, 0.12);
         }
-        level.sendParticles(ParticleTypes.FLASH,
-                impact.x, impact.y + 1.0, impact.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.EXPLOSION,
+                impact.x, impact.y + 1.0, impact.z, 8, 0.45, 0.65, 0.45, 0.02);
         level.sendParticles(ParticleTypes.END_ROD,
                 impact.x, impact.y + 1.0, impact.z, 35, 1.7, 1.4, 1.7, 0.16);
         level.playSound(null, BlockPos.containing(impact), SoundEvents.GENERIC_EXPLODE.value(),
