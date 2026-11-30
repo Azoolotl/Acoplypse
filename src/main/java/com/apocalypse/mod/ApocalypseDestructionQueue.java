@@ -113,7 +113,7 @@ public final class ApocalypseDestructionQueue {
     private static void startEffect(ServerLevel level, Vec3 position, double scale) {
         level.sendParticles(ParticleTypes.PORTAL, position.x, position.y + 0.5, position.z,
                 55, scale * 0.25, scale * 0.18, scale * 0.25, 0.12);
-        level.playSound(null, BlockPos.containing(position), SoundEvents.GENERIC_EXPLODE,
+        level.playSound(null, BlockPos.containing(position), SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.PLAYERS, 1.8F, 0.55F + level.random.nextFloat() * 0.15F);
     }
 
@@ -179,7 +179,7 @@ public final class ApocalypseDestructionQueue {
         int process(MinecraftServer server, int budget) {
             int inspected = 0;
             ServerPlayer source = sourceId == null ? null : server.getPlayerList().getPlayer(sourceId);
-            if (source != null && source.serverLevel() != level) source = null;
+            if (source != null && source.level() != level) source = null;
 
             while (!finished && inspected < budget
                     && removed < ApocalypseDestruction.MAX_BLOCKS_PER_ACTIVATION) {
