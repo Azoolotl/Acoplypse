@@ -41,7 +41,7 @@ public final class ApocalypseDestructionQueue {
      */
     public static boolean queueSphere(ServerLevel level, Vec3 center, double radius,
                                       ServerPlayer source, boolean dropLoot) {
-        if (level == null || center == null || radius <= 0 || radius > 48 || TASKS.size() >= MAX_PENDING_TASKS) {
+        if (level == null || center == null || !Double.isFinite(radius) || radius <= 0 || radius > 48 || TASKS.size() >= MAX_PENDING_TASKS) {
             return false;
         }
 
@@ -63,8 +63,9 @@ public final class ApocalypseDestructionQueue {
                                          double length, double width, ServerPlayer source,
                                          boolean dropLoot) {
         if (level == null || start == null || direction == null
+                || !Double.isFinite(length) || !Double.isFinite(width)
                 || length <= 0 || length > 64 || width <= 0 || width > 24
-                || direction.lengthSqr() < 1.0E-6 || TASKS.size() >= MAX_PENDING_TASKS) {
+                || !direction.isFinite() || direction.lengthSqr() < 1.0E-6 || TASKS.size() >= MAX_PENDING_TASKS) {
             return false;
         }
 
@@ -176,6 +177,7 @@ public final class ApocalypseDestructionQueue {
         int process(MinecraftServer server, int budget) {
             int inspected = 0;
             ServerPlayer source = sourceId == null ? null : server.getPlayerList().getPlayer(sourceId);
+            if (source != null && source.serverLevel() != level) source = null;
 
             while (!finished && inspected < budget
                     && removed < ApocalypseDestruction.MAX_BLOCKS_PER_ACTIVATION) {
